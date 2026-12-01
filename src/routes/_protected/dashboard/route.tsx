@@ -1,5 +1,3 @@
-import { useLogoutUser } from '#/api/auth/logout'
-import { Button } from '#/components/ui/button'
 import { createFileRoute } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/_protected/dashboard')({
@@ -7,14 +5,5 @@ export const Route = createFileRoute('/_protected/dashboard')({
 })
 
 function DashboardHome() {
-  const { user } = Route.useRouteContext()
-  const { logout, isLoggingOut } = useLogoutUser()
-  return (
-    <div>
-      Dashboard Home {user}
-      <Button disabled={isLoggingOut} onClick={() => logout()}>
-        {isLoggingOut ? 'logging out' : 'Logout'}
-      </Button>
-    </div>
-  )
+  return <h1 className="text-xl font-semibold">Dashboard Home</h1>
 }
