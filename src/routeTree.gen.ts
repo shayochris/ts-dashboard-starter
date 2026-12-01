@@ -12,7 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteRouteImport } from './routes/_auth/route'
 import { Route as ProtectedRouteImport } from './routes/_protected'
-import { Route as ProtectedDashboardRouteRouteImport } from './routes/_protected/dashboard/route'
+import { Route as ProtectedProductsRouteRouteImport } from './routes/_protected/products/route'
+import { Route as ProtectedUsersRouteRouteImport } from './routes/_protected/users/route'
 import { Route as AuthLoginIndexRouteImport } from './routes/_auth/login/index'
 
 const IndexRoute = IndexRouteImport.update({
@@ -28,9 +29,14 @@ const ProtectedRoute = ProtectedRouteImport.update({
   id: '/_protected',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ProtectedDashboardRouteRoute = ProtectedDashboardRouteRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
+const ProtectedProductsRouteRoute = ProtectedProductsRouteRouteImport.update({
+  id: '/products',
+  path: '/products',
+  getParentRoute: () => ProtectedRoute,
+} as any)
+const ProtectedUsersRouteRoute = ProtectedUsersRouteRouteImport.update({
+  id: '/users',
+  path: '/users',
   getParentRoute: () => ProtectedRoute,
 } as any)
 const AuthLoginIndexRoute = AuthLoginIndexRouteImport.update({
@@ -41,12 +47,14 @@ const AuthLoginIndexRoute = AuthLoginIndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/dashboard': typeof ProtectedDashboardRouteRoute
+  '/products': typeof ProtectedProductsRouteRoute
+  '/users': typeof ProtectedUsersRouteRoute
   '/login/': typeof AuthLoginIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/dashboard': typeof ProtectedDashboardRouteRoute
+  '/products': typeof ProtectedProductsRouteRoute
+  '/users': typeof ProtectedUsersRouteRoute
   '/login': typeof AuthLoginIndexRoute
 }
 export interface FileRoutesById {
@@ -54,20 +62,22 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_auth': typeof AuthRouteRouteWithChildren
   '/_protected': typeof ProtectedRouteWithChildren
-  '/_protected/dashboard': typeof ProtectedDashboardRouteRoute
+  '/_protected/products': typeof ProtectedProductsRouteRoute
+  '/_protected/users': typeof ProtectedUsersRouteRoute
   '/_auth/login/': typeof AuthLoginIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/dashboard' | '/login/'
+  fullPaths: '/' | '/products' | '/users' | '/login/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/dashboard' | '/login'
+  to: '/' | '/products' | '/users' | '/login'
   id:
     | '__root__'
     | '/'
     | '/_auth'
     | '/_protected'
-    | '/_protected/dashboard'
+    | '/_protected/products'
+    | '/_protected/users'
     | '/_auth/login/'
   fileRoutesById: FileRoutesById
 }
@@ -100,11 +110,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_protected/dashboard': {
-      id: '/_protected/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof ProtectedDashboardRouteRouteImport
+    '/_protected/products': {
+      id: '/_protected/products'
+      path: '/products'
+      fullPath: '/products'
+      preLoaderRoute: typeof ProtectedProductsRouteRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
+    '/_protected/users': {
+      id: '/_protected/users'
+      path: '/users'
+      fullPath: '/users'
+      preLoaderRoute: typeof ProtectedUsersRouteRouteImport
       parentRoute: typeof ProtectedRoute
     }
     '/_auth/login/': {
@@ -130,11 +147,13 @@ const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(
 )
 
 interface ProtectedRouteChildren {
-  ProtectedDashboardRouteRoute: typeof ProtectedDashboardRouteRoute
+  ProtectedProductsRouteRoute: typeof ProtectedProductsRouteRoute
+  ProtectedUsersRouteRoute: typeof ProtectedUsersRouteRoute
 }
 
 const ProtectedRouteChildren: ProtectedRouteChildren = {
-  ProtectedDashboardRouteRoute: ProtectedDashboardRouteRoute,
+  ProtectedProductsRouteRoute: ProtectedProductsRouteRoute,
+  ProtectedUsersRouteRoute: ProtectedUsersRouteRoute,
 }
 
 const ProtectedRouteWithChildren = ProtectedRoute._addFileChildren(

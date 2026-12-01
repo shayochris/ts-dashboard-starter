@@ -92,7 +92,7 @@ export function useLoginUser() {
       })
     },
     onSuccess: () => {
-      navigate({ to: '/dashboard' })
+      navigate({ to: '/' })
     },
   })
 
