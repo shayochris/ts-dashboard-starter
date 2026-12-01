@@ -2,7 +2,7 @@
 
 import type { FormField } from '#/components/form-controls/types'
 import { useAppForm } from '#/hooks/use-app-form'
-import type { UseManageFormProps } from '#/routes/-form-manager'
+import type { UseManageFormProps } from '#/hooks/use-manage-form-props'
 import { requiredStringSchema } from '#/utils/zod-common/required-string-schema'
 import z from 'zod'
 
