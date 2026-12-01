@@ -4,6 +4,7 @@ import type { FormField } from '#/components/form-controls/types'
 import { useAppForm } from '#/hooks/use-app-form'
 import type { UseManageFormProps } from '#/hooks/use-manage-form-props'
 import { requiredStringSchema } from '#/utils/zod-common/required-string-schema'
+import { revalidateLogic } from '@tanstack/react-form'
 import z from 'zod'
 
 export const loginFormSchema = z.object({
@@ -23,11 +24,15 @@ export function useManageLoginForm({
 }: UseManageFormProps<LoginFormType>) {
   const form = useAppForm({
     defaultValues,
+    validationLogic: revalidateLogic({
+      mode: 'submit',
+      modeAfterSubmission: 'change',
+    }),
+    validators: {
+      onDynamic: loginFormSchema,
+    },
     onSubmit: ({ value }) => {
       onSubmit(value)
-    },
-    validators: {
-      onChange: loginFormSchema,
     },
   })
 
