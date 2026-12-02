@@ -3,7 +3,7 @@ import { toast } from '#/components/ui/toast'
 import { HttpClient } from '#/lib'
 import type { BaseUrl } from '#/lib'
 import { getSessionStore, loadSession } from '#/lib/storage'
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { redirect } from '@tanstack/react-router'
 import { createServerFn, useServerFn } from '@tanstack/react-start'
 import { deleteCookie } from '@tanstack/react-start/server'
@@ -36,6 +36,8 @@ export const logoutFn = createServerFn({ method: 'POST' }).handler(async () => {
 export function useLogoutUser() {
   const logout = useServerFn(logoutFn)
 
+  const queryClient = useQueryClient()
+
   const { mutateAsync, isPending } = useMutation({
     mutationFn: () => logout(),
     mutationKey: ['logout'],
@@ -45,6 +47,7 @@ export function useLogoutUser() {
         description: error.message,
       })
     },
+    onSuccess: () => queryClient.clear(),
   })
 
   return {

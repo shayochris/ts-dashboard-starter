@@ -7,7 +7,7 @@ import { createServerFn, useServerFn } from '@tanstack/react-start'
 import z from 'zod'
 import { decodeJwt } from 'jose'
 import { getSessionStore } from '#/lib/storage'
-import { setCookie, getCookie } from '@tanstack/react-start/server'
+import { setCookie } from '@tanstack/react-start/server'
 import { toast } from '#/components/ui/toast'
 import { useNavigate } from '@tanstack/react-router'
 
@@ -101,19 +101,3 @@ export function useLoginUser() {
     isLoggingUserIn: isPending,
   }
 }
-
-// ---------------------------------------------------------------------------------
-
-export const getLoggedInUser = createServerFn({ method: 'GET' }).handler(
-  async () => {
-    const sessionId = getCookie(SESSION_COOKIE)
-
-    if (!sessionId) return null
-
-    const sessionData = await getSessionStore().get(sessionId)
-
-    if (!sessionData) return null
-
-    return sessionData.userId
-  },
-)

@@ -1,4 +1,4 @@
-import { useLogoutUser } from '#/api/auth/logout'
+import { NavUser } from '#/components/nav-user'
 import { cn } from '#/lib/utils'
 import {
   Collapsible,
@@ -24,7 +24,7 @@ import {
 } from '#/components/ui/sidebar'
 import { Link, useMatchRoute } from '@tanstack/react-router'
 import type { LinkOptions } from '@tanstack/react-router'
-import { ChevronRight, LogOut } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 
@@ -57,7 +57,6 @@ const parentButtonClass =
   'group-data-[collapsible=icon]:data-panel-open:data-active:bg-sidebar-active'
 
 type AppSidebarProps = {
-  user: string
   // Links and groups can be mixed; loose links render in an unlabelled section
   links: (SidebarLink | SidebarLinkGroup)[]
 }
@@ -85,9 +84,8 @@ function toGroups(links: (SidebarLink | SidebarLinkGroup)[]): RenderGroup[] {
   return groups
 }
 
-export function AppSidebar({ user, links }: AppSidebarProps) {
+export function AppSidebar({ links }: AppSidebarProps) {
   const matchRoute = useMatchRoute()
-  const { logout, isLoggingOut } = useLogoutUser()
   const groups = toGroups(links)
 
   return (
@@ -135,21 +133,7 @@ export function AppSidebar({ user, links }: AppSidebarProps) {
       </SidebarContent>
 
       <SidebarFooter>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              tooltip="Logout"
-              className={menuButtonClass}
-              disabled={isLoggingOut}
-              onClick={() => logout()}
-            >
-              <LogOut />
-              <span className="truncate">
-                {isLoggingOut ? 'Logging out…' : user}
-              </span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
+        <NavUser />
       </SidebarFooter>
 
       <SidebarRail />
