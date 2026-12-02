@@ -17,7 +17,7 @@ import {
 } from '#/components/ui/sidebar'
 import { Link, useRouteContext } from '@tanstack/react-router'
 import type { LinkOptions } from '@tanstack/react-router'
-import { ChevronsUpDown, LogOut, User2Icon } from 'lucide-react'
+import { ChevronsUpDown, Loader2, LogOut, User2Icon } from 'lucide-react'
 import { Fragment } from 'react'
 import type { ReactNode } from 'react'
 
@@ -126,8 +126,12 @@ export function NavUser() {
             ))}
 
             <DropdownMenuSeparator />
-            <DropdownMenuItem disabled={isLoggingOut} onClick={() => logout()}>
-              <LogOut />
+            <DropdownMenuItem
+              closeOnClick={false}
+              disabled={isLoggingOut}
+              onClick={() => logout()}
+            >
+              {isLoggingOut ? <Loader2 className="animate-spin" /> : <LogOut />}
               {isLoggingOut ? 'Logging out…' : 'Log out'}
             </DropdownMenuItem>
           </DropdownMenuContent>
