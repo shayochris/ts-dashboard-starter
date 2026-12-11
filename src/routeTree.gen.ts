@@ -13,7 +13,6 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteRouteImport } from './routes/_auth/route'
 import { Route as ProtectedRouteImport } from './routes/_protected'
 import { Route as ProtectedHomeRouteRouteImport } from './routes/_protected/home/route'
-import { Route as ProtectedProductsRouteRouteImport } from './routes/_protected/products/route'
 import { Route as AuthLoginIndexRouteImport } from './routes/_auth/login/index'
 
 const IndexRoute = IndexRouteImport.update({
@@ -34,11 +33,6 @@ const ProtectedHomeRouteRoute = ProtectedHomeRouteRouteImport.update({
   path: '/home',
   getParentRoute: () => ProtectedRoute,
 } as any)
-const ProtectedProductsRouteRoute = ProtectedProductsRouteRouteImport.update({
-  id: '/products',
-  path: '/products',
-  getParentRoute: () => ProtectedRoute,
-} as any)
 const AuthLoginIndexRoute = AuthLoginIndexRouteImport.update({
   id: '/login/',
   path: '/login/',
@@ -48,13 +42,11 @@ const AuthLoginIndexRoute = AuthLoginIndexRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/home': typeof ProtectedHomeRouteRoute
-  '/products': typeof ProtectedProductsRouteRoute
   '/login/': typeof AuthLoginIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/home': typeof ProtectedHomeRouteRoute
-  '/products': typeof ProtectedProductsRouteRoute
   '/login': typeof AuthLoginIndexRoute
 }
 export interface FileRoutesById {
@@ -63,21 +55,19 @@ export interface FileRoutesById {
   '/_auth': typeof AuthRouteRouteWithChildren
   '/_protected': typeof ProtectedRouteWithChildren
   '/_protected/home': typeof ProtectedHomeRouteRoute
-  '/_protected/products': typeof ProtectedProductsRouteRoute
   '/_auth/login/': typeof AuthLoginIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/home' | '/products' | '/login/'
+  fullPaths: '/' | '/home' | '/login/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/home' | '/products' | '/login'
+  to: '/' | '/home' | '/login'
   id:
     | '__root__'
     | '/'
     | '/_auth'
     | '/_protected'
     | '/_protected/home'
-    | '/_protected/products'
     | '/_auth/login/'
   fileRoutesById: FileRoutesById
 }
@@ -117,13 +107,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedHomeRouteRouteImport
       parentRoute: typeof ProtectedRoute
     }
-    '/_protected/products': {
-      id: '/_protected/products'
-      path: '/products'
-      fullPath: '/products'
-      preLoaderRoute: typeof ProtectedProductsRouteRouteImport
-      parentRoute: typeof ProtectedRoute
-    }
     '/_auth/login/': {
       id: '/_auth/login/'
       path: '/login'
@@ -148,12 +131,10 @@ const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(
 
 interface ProtectedRouteChildren {
   ProtectedHomeRouteRoute: typeof ProtectedHomeRouteRoute
-  ProtectedProductsRouteRoute: typeof ProtectedProductsRouteRoute
 }
 
 const ProtectedRouteChildren: ProtectedRouteChildren = {
   ProtectedHomeRouteRoute: ProtectedHomeRouteRoute,
-  ProtectedProductsRouteRoute: ProtectedProductsRouteRoute,
 }
 
 const ProtectedRouteWithChildren = ProtectedRoute._addFileChildren(
