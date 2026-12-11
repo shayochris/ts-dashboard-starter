@@ -12,3 +12,6 @@ dist-ssr
 __unconfig*
 todos.json
 CLAUDE.md
+
+# local Claude skills
+.claude/skills/
