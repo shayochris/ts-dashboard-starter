@@ -7,7 +7,7 @@ import {
   SidebarTrigger,
 } from '#/components/ui/sidebar'
 import { useRouteContext } from '@tanstack/react-router'
-import { LayoutDashboardIcon, ShoppingBag } from 'lucide-react'
+import { LayoutDashboardIcon } from 'lucide-react'
 import type { FC, ReactNode } from 'react'
 
 const sidebarLinks: SidebarLink[] = [
@@ -15,11 +15,6 @@ const sidebarLinks: SidebarLink[] = [
     title: 'Home',
     link: { to: '/home' },
     icon: <LayoutDashboardIcon />,
-  },
-  {
-    title: 'Products',
-    link: { to: '/products' },
-    icon: <ShoppingBag />,
   },
 ]
 
