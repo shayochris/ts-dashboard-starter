@@ -6,6 +6,7 @@ import * as Table from '#/components/table/index.ts'
 import { useServerTable } from '#/hooks/use-server-table'
 import { useServerFn } from '@tanstack/react-start'
 import { apiListParamsSchema } from '#/utils/zod-common/api-list-params-schema'
+import { StandardTable } from '#/components/table/standard-table'
 
 export const Route = createFileRoute('/_protected/home')({
   component: RouteComponent,
@@ -33,21 +34,5 @@ function RouteComponent() {
     columns,
   })
 
-  return (
-    <div>
-      <Table.Root table={table} query={query}>
-        <Table.Header className="p-4">
-          <Table.Search />
-          <Table.BulkActions />
-        </Table.Header>
-
-        <Table.Content />
-        <Table.Footer>
-          <Table.PageSize />
-          <Table.Pagination />
-          <Table.SelectedCount />
-        </Table.Footer>
-      </Table.Root>
-    </div>
-  )
+  return <StandardTable table={table} query={query} />
 }
