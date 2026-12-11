@@ -157,19 +157,35 @@ export function TableSearch() {
   return (
     // `relative` so the icon can be positioned INSIDE the input
     <div className="relative">
-      <Icon
-        className={cn(
-          'pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground',
-          isSearching && 'animate-spin',
-        )}
-      />
-      <Input
-        type="search"
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        placeholder="Search..."
-        className="h-9 w-64 pl-8" // pl-8 = room on the left for the icon
-      />
+      <div>
+        <Icon
+          className={cn(
+            'pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground',
+            isSearching && 'animate-spin',
+          )}
+        />
+        <Input
+          type="search"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="Search..."
+          className="h-9 w-64 pl-8" // pl-8 = room on the left for the icon
+        />
+      </div>
+    </div>
+  )
+}
+
+export function TableHeader({
+  children,
+  className,
+}: {
+  children: ReactNode
+  className?: string
+}) {
+  return (
+    <div className={cn('p-3 flex items-center justify-between', className)}>
+      {children}
     </div>
   )
 }

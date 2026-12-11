@@ -1,6 +1,7 @@
 export {
   TableRoot as Root,
   TableToolbar as Toolbar,
+  TableHeader as Header,
   TableSearch as Search,
   TableContent as Content,
   TableFooter as Footer,

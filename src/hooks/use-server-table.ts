@@ -6,10 +6,13 @@ import type {
   PaginationState,
   RowSelectionState,
   SortingState,
+  Updater,
   VisibilityState,
 } from '@tanstack/react-table'
 
 import type { TableQuery } from '#/hooks/use-client-table'
+import { useNavigate, useSearch } from '@tanstack/react-router'
+import type { ApiListParams } from '#/utils/zod-common/api-list-params-schema'
 
 export type ServerTableParams = {
   q?: string
@@ -20,7 +23,7 @@ export type ServerTableParams = {
 
 export type ServerTableResponse<TData> = {
   data: TData[]
-  pagination?: { currentPage: number; totalPages: number }
+  meta?: { currentPage: number; totalItems: number; totalPages: number }
 }
 
 type UseServerTableOptions<TData> = {
@@ -33,6 +36,20 @@ type UseServerTableOptions<TData> = {
 
 const NO_ROWS: any[] = []
 
+// "firstName,desc" -> [{ id: 'firstName', desc: true }]
+function parseSort(sort: string | undefined): SortingState {
+  if (!sort) return []
+  const [id, dir] = sort.split(',')
+  return [{ id, desc: dir === 'desc' }]
+}
+
+// [{ id: 'firstName', desc: true }] -> "firstName,desc"
+function toSortParam(sorting: SortingState): string | undefined {
+  if (sorting.length === 0) return undefined
+  const s = sorting[0]
+  return `${s.id},${s.desc ? 'desc' : 'asc'}`
+}
+
 export function useServerTable<TData extends { id: string | number }>({
   queryKey,
   queryFn,
@@ -40,12 +57,20 @@ export function useServerTable<TData extends { id: string | number }>({
   initialPageSize = 10,
   initialColumnVisibility,
 }: UseServerTableOptions<TData>) {
-  const [sorting, setSorting] = useState<SortingState>([])
-  const [globalFilter, setGlobalFilter] = useState('')
-  const [pagination, setPagination] = useState<PaginationState>({
-    pageIndex: 0,
-    pageSize: initialPageSize,
-  })
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
+  const search = useSearch({ strict: false }) as ApiListParams
+  const navigate = useNavigate()
+
+  // Search text and sorting live in the URL (?q=john&sort=firstName,desc)
+  const globalFilter = search.q ?? ''
+  const sorting = parseSort(search.sort)
+
+  const setSearch = (patch: Partial<ApiListParams>) =>
+    navigate({
+      to: '.',
+      search: (prev) => ({ ...prev, ...patch }),
+      replace: true,
+    })
 
   // NEW: the "shopping cart" → { "1": {…product 1…}, "25": {…product 25…} }
   // Keeps the FULL row of everything ticked, even after you leave its page.
@@ -57,13 +82,20 @@ export function useServerTable<TData extends { id: string | number }>({
     rowSelection[id] = true
   }
 
-  const goToFirstPage = () => setPagination((old) => ({ ...old, pageIndex: 0 }))
+  // Pagination lives in the URL (?page=5&size=20), not in React state.
+  const pagination: PaginationState = {
+    pageIndex: (search.page ?? 1) - 1,
+    pageSize: search.size ?? initialPageSize,
+  }
+
+  const onPaginationChange = (updater: Updater<PaginationState>) => {
+    const next = typeof updater === 'function' ? updater(pagination) : updater
+    setSearch({ page: next.pageIndex + 1, size: next.pageSize })
+  }
 
   const params: ServerTableParams = {
-    q: globalFilter || undefined,
-    sort: sorting[0]
-      ? `${sorting[0].id},${sorting[0].desc ? 'desc' : 'asc'}`
-      : undefined,
+    q: search.q,
+    sort: search.sort,
     page: pagination.pageIndex + 1,
     size: pagination.pageSize,
   }
@@ -81,16 +113,17 @@ export function useServerTable<TData extends { id: string | number }>({
     data: rows,
     columns,
     state: { sorting, globalFilter, pagination, rowSelection }, // NEW: rowSelection
+    // One navigate per change: update the param AND reset to page 1 together
     onSortingChange: (updater) => {
-      setSorting(updater)
-      goToFirstPage()
+      const next = typeof updater === 'function' ? updater(sorting) : updater
+      setSearch({ sort: toSortParam(next), page: undefined })
     },
     onGlobalFilterChange: (updater) => {
-      setGlobalFilter(updater)
-      goToFirstPage()
+      const next: string =
+        typeof updater === 'function' ? updater(globalFilter) : updater
+      setSearch({ q: next || undefined, page: undefined })
     },
-    onPaginationChange: setPagination,
-
+    onPaginationChange,
     // NEW: runs whenever a checkbox is ticked or unticked
     onRowSelectionChange: (updater) => {
       // 1. Work out the new { id: true } list. `updater` may be a value or a function (see Milestone 7)
@@ -118,7 +151,7 @@ export function useServerTable<TData extends { id: string | number }>({
     manualSorting: true,
     manualFiltering: true,
     manualPagination: true,
-    pageCount: query.data?.pagination?.totalPages ?? 0,
+    pageCount: query.data?.meta?.totalPages ?? 0,
     getRowId: (row) => String(row.id),
     initialState: { columnVisibility: initialColumnVisibility },
   })
