@@ -72,16 +72,22 @@ export const apiClient = remember('apiClient', () => {
 
       const originalRequest = error.config
 
-      if (originalRequest._retry) throw error
+      const tokenSet = originalRequest.headers.has('Authorization')
+
+      if (!tokenSet || originalRequest._retry) throw error
 
       originalRequest._retry = true
 
-      const tokens = await refreshSessionTokens()
-      originalRequest.headers.set(
-        'Authorization',
-        `Bearer ${tokens.accessToken}`,
-      )
-      return client.resend(originalRequest)
+      try {
+        const tokens = await refreshSessionTokens()
+        originalRequest.headers.set(
+          'Authorization',
+          `Bearer ${tokens.accessToken}`,
+        )
+        return client.resend(originalRequest)
+      } catch {
+        throw error
+      }
     },
   )
 

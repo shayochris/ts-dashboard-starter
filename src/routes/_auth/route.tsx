@@ -10,7 +10,7 @@ const APP_NAME = 'Dashboard Starter'
 
 function AuthLayout() {
   return (
-    <div className="auth-theme relative isolate flex min-h-dvh flex-col overflow-hidden bg-card text-foreground sm:bg-muted">
+    <div className="relative isolate flex min-h-dvh flex-col overflow-hidden bg-card text-foreground sm:bg-muted">
       <BackgroundShapes />
 
       <main className="flex flex-1 items-center justify-center sm:px-6 sm:py-12 lg:py-16">
@@ -23,7 +23,7 @@ function AuthLayout() {
             <div className="mx-auto w-full max-w-132 lg:mx-0 ">
               <a
                 href="/"
-                className="auth-brand mb-8 inline-flex items-center gap-2"
+                className="mb-8 inline-flex items-center gap-2"
               >
                 <span className="flex size-9 items-center justify-center rounded-md bg-primary text-primary-foreground">
                   <LayoutDashboardIcon className="size-5" />
